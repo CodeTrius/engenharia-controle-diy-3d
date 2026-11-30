@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controle DIY · Modelo 3D</title>
+<style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#193b3b;background:#f1f3ec;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:wait}
+header{padding:25px 32px 19px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d4dcd2}
+.brand{letter-spacing:.2em;font-size:12px;font-weight:700}.brand b{color:#098573}.tag{font:11px ui-monospace,monospace;border:1px solid #ccd7cd;padding:7px 11px;border-radius:30px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;padding:25px 32px;max-width:1680px;margin:auto}
+h1{font-size:clamp(27px,3vw,42px);line-height:1.1;letter-spacing:-.04em;margin:4px 0 11px;font-weight:650}
+.subtitle{font-size:14px;line-height:1.6;max-width:650px;color:#5b736d;margin:0 0 20px}
+.stage{height:min(62vh,610px);min-height:400px;position:relative;overflow:hidden;border-radius:18px;border:1px solid #cbd7c9;background:radial-gradient(ellipse at 45% 45%,#fbfdf8,#dfe8da)}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.stagebar{position:absolute;top:17px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font:10px ui-monospace,monospace;letter-spacing:.06em;color:#6c8279}
+.stagestatus{display:flex;align-items:center;gap:7px}.dot{width:6px;height:6px;border-radius:50%;background:#008977}
+.hint{position:absolute;bottom:18px;left:20px;color:#71877c;font:11px ui-monospace,monospace;pointer-events:none}
+.views{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px}
+button{border:1px solid #bdcec1;background:transparent;color:#24483e;border-radius:8px;padding:10px 14px;font-size:12px;transition:background .15s}
+button:hover{background:#e0e9dc}button.active{background:#204e43;border-color:#204e43;color:white}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #cfdace;padding-top:18px;margin-top:19px}
+.metric{border-right:1px solid #cfdace;padding-left:18px}.metric:first-child{padding-left:0}.metric:last-child{border:0}
+.metric strong{display:block;font-size:23px;letter-spacing:-.04em;font-weight:500}.metric small{font-size:11px;display:block;color:#6e8278;margin-top:5px}
+aside{background:#fafcf5;border:1px solid #d3ddd0;border-radius:16px;padding:22px;align-self:start}
+.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#82958b}.aside-title{font-size:19px;font-weight:600;margin:8px 0 19px}
+.field{margin-bottom:20px}.field label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px}.field output{font:12px ui-monospace,monospace;color:#168778}
+input[type=range]{width:100%;accent-color:#278976;cursor:pointer}
+select{width:100%;border:1px solid #cad6c8;border-radius:7px;padding:9px;background:transparent;font-size:12px;color:#24483e}
+.primary{width:100%;background:#204e43;color:#fff;border:0;margin-bottom:18px}.primary:hover{background:#2d6958}
+.rule{border:0;border-top:1px solid #dce3d7;margin:20px 0}
+.switch{font-size:12px;display:flex;align-items:center;gap:9px}.switch input{accent-color:#168778}
+.note{font-size:11px;color:#74877c;line-height:1.65}.download{display:block;width:100%;text-align:left;margin:8px 0}
+.download span{float:right;font-family:ui-monospace,monospace;color:#72958b;font-size:10px}
+#status{font-size:11px;line-height:1.6;color:#5a786a;min-height:37px}
+.legend{display:flex;gap:18px;align-items:center;font-size:11px;color:#6c8377}.swatch{width:8px;height:8px;display:inline-block;border-radius:2px;background:#22a799;margin-right:5px}
+footer{padding:0 32px 24px;max-width:1680px;margin:auto;font-size:11px;color:#819185}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:20px}header{padding:20px}.stage{min-height:350px;height:54vh}aside{padding:22px}.tag{display:none}.metric strong{font-size:20px}}
+</style></head>
+<body><header><div class="brand">FORMA <b>/</b> CONTROLE DIY</div><div class="tag">V1.0 · PROJETO PARAMÉTRICO · mm</div></header>
+<main><section><div class="eyebrow">FEITO PARA O SEU PROJETO</div><h1>Seu controle começa aqui.</h1><p class="subtitle">Uma carcaça em duas partes, com pegada simétrica e espaço para criar. Gire o modelo, explore o interior e ajuste as aberturas.</p>
+<div class="stage"><canvas id="scene" aria-label="Modelo 3D interativo da carcaça de um controle"></canvas>
+<div class="stagebar"><span class="stagestatus"><i class="dot"></i><span id="modeLabel">MONTAGEM</span></span><span>ESCALA 1:1 NOS ARQUIVOS</span></div>
+<div class="hint">ARRASTE PARA GIRAR · ROLE PARA APROXIMAR</div></div>
+<div class="views" aria-label="Vistas do modelo"><button class="active" data-view="assembly">Montado</button><button data-view="exploded">Explodido</button><button data-view="top">Tampa superior</button><button data-view="bottom">Interior da base</button><button id="reset">Redefinir câmera</button></div>
+<div class="legend"><span><i class="swatch"></i>Comandos ilustrativos</span><span>As exportações incluem apenas a carcaça.</span></div>
+<div class="metrics"><div class="metric"><strong>166 × 117</strong><small>largura × comprimento / mm</small></div><div class="metric"><strong>32 mm</strong><small>espessura total da carcaça</small></div><div class="metric"><strong>2 partes</strong><small>tampa + base com rebordo</small></div></div></section>
+<aside><div class="eyebrow">01 / AJUSTE</div><div class="aside-title">Dimensões do encaixe</div>
+<div class="field"><label for="stick">Abertura dos analógicos <output id="stickOut">24,0 mm</output></label><input id="stick" type="range" min="18" max="28" value="24" step="0.2"></div>
+<div class="field"><label for="button">Abertura dos botões <output id="buttonOut">10,4 mm</output></label><input id="button" type="range" min="8" max="12.6" value="10.4" step="0.2"></div>
+<div class="field"><label for="wall">Espessura da parede <output id="wallOut">2,4 mm</output></label><input id="wall" type="range" min="2" max="3.4" value="2.4" step="0.2"></div>
+<div class="field"><label for="quality">Detalhe da malha</label><select id="quality"><option value="1.6">Rápido · passo 1,60 mm</option><option value="1.15" selected>Padrão · passo 1,15 mm</option><option value="0.7">Fino · passo 0,70 mm</option></select></div>
+<button class="primary" id="rebuild">Aplicar dimensões</button>
+<label class="switch"><input type="checkbox" id="controls" checked> Mostrar comandos ilustrativos</label>
+<p class="note">As medidas indicam os furos, não o tamanho do componente. A resolução da malha afeta a precisão dos furos pequenos.</p>
+<hr class="rule"><div class="eyebrow">02 / ARQUIVOS</div><button class="download" id="topDownload" disabled>Baixar tampa superior <span>STL</span></button><button class="download" id="bottomDownload" disabled>Baixar base inferior <span>STL</span></button><button class="download" id="cadDownload">Baixar modelo editável <span>SCAD</span></button>
+<p id="status" role="status">Construindo a geometria…</p>
+<hr class="rule"><div class="eyebrow">ANTES DA FABRICAÇÃO</div><p class="note">Este é um protótipo dimensional. Os apoios da placa e as janelas dos gatilhos são genéricos. Confira os componentes reais e imprima uma amostra dos encaixes antes de fabricar a carcaça inteira.</p></aside></main>
+<footer>PROJETO LOCAL · Funciona sem internet · Coordenadas em milímetros · Nenhum componente eletrônico incluído</footer>
+<script>
+/* Controle DIY: milimetros, Z = altura, Y positivo = gatilhos.
+   Superficies implicitas + marching tetrahedra. Sem dependencias externas. */
+function controllerModel() {
+  const P={wall:2.4,depth:32,stick:24,button:10.4,aux:6.6};
+  const screw=[[-27,39],[27,39],[-61,-38],[61,-38]];
+  const pcb=[[-15,9],[15,9],[-15,32],[15,32]];
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const box2=(x,y,a,b,r=0)=>{
+    const qx=Math.abs(x)-a+r,qy=Math.abs(y)-b+r;
+    return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r;
+  };
+  const capsule=(x,y,ax,ay,bx,by,r)=>{
+    const vx=bx-ax,vy=by-ay,t=clamp(((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy),0,1);
+    return Math.hypot(x-ax-vx*t,y-ay-vy*t)-r;
+  };
+  function outline(x,y) {
+    return Math.min(box2(x,y-19,77,36,17),
+      capsule(x,y,-51,7,-60,-39,23),capsule(x,y,51,7,60,-39,23));
+  }
+  const cylinder=(x,y,z,cx,cy,r,lo,hi)=>Math.max(Math.hypot(x-cx,y-cy)-r,lo-z,z-hi);
+  const roundedExtrude=(d,z,half,r)=>Math.hypot(Math.max(d+r,0),Math.max(Math.abs(z)-half+r,0))+Math.min(Math.max(d+r,Math.abs(z)-half+r),0)-r;
+  function field(x,y,z,part,p=P){
+    const d=outline(x,y), half=p.depth/2,t=p.wall;
+    let f=Math.max(roundedExtrude(d,z,half,3),-Math.max(d+t,Math.abs(z)-(half-t)));
+    f=Math.max(f,part==='top'?-z:z);
+    if(part==='bottom'){
+      // Rebordo de alinhamento: base ligada a parede e labio com folga radial de 0,35 mm.
+      const foot=Math.max(d+t-.4,-(d+t+1.65),-1-z,z);
+      const lip=Math.max(d+t+.35,-(d+t+1.65),-.7-z,z-1.6);
+      f=Math.min(f,foot,lip);
+    }
+    for(const [cx,cy] of screw){
+      f=Math.min(f,cylinder(x,y,z,cx,cy,4.8,part==='top'?0:-half+t-.3,part==='top'?half-t+.3:0));
+      f=Math.max(f,-cylinder(x,y,z,cx,cy,part==='top'?1.1:1.4,part==='top'?-1:-half-1,part==='top'?10:1));
+      if(part==='bottom')f=Math.max(f,-cylinder(x,y,z,cx,cy,2.7,-half-1,-half+4.5));
+    }
+    if(part==='bottom')for(const[cx,cy]of pcb){
+      f=Math.min(f,cylinder(x,y,z,cx,cy,3.8,-half+t-.2,-6));
+      f=Math.max(f,-cylinder(x,y,z,cx,cy,1.1,-half+t+1.4,-5));
+    }
+    if(part==='top'){
+      let holes=1e3;
+      for(const cx of [-27,27])holes=Math.min(holes,Math.hypot(x-cx,y+14)-p.stick/2);
+      for(const[cx,cy]of [[48,33],[59,22],[48,11],[37,22]])holes=Math.min(holes,Math.hypot(x-cx,y-cy)-p.button/2);
+      holes=Math.min(holes,Math.min(box2(x+48,y-22,4.3,13.3),box2(x+48,y-22,13.3,4.3)));
+      for(const cx of [-10,10])holes=Math.min(holes,Math.hypot(x-cx,y-27)-p.aux/2);
+      holes=Math.min(holes,Math.hypot(x,y-8)-4.2);
+      f=Math.max(f,-Math.max(holes,9-z,z-half-2));
+    }
+    // Passagem USB e quatro janelas para conjuntos de ombro a dimensionar.
+    let ports=Math.max(box2(x,z,6,3.5,1.2),44-y,y-61);
+    for(const cx of[-48,48])for(const cz of[-7.5,6.5])
+      ports=Math.min(ports,Math.max(box2(x-cx,z-cz,10.5,3.3,1.2),43-y,y-62));
+    return Math.max(f,-ports);
+  }
+  function mesh(part,step=1,p=P){
+    const lo=[-87.137,-66.137,-p.depth/2-2.137],hi=[87,59,p.depth/2+3];
+    const nx=Math.ceil((hi[0]-lo[0])/step)+1,ny=Math.ceil((hi[1]-lo[1])/step)+1,nz=Math.ceil((hi[2]-lo[2])/step)+1;
+    const vals=new Float32Array(nx*ny*nz), idx=(x,y,z)=>(z*ny+y)*nx+x;
+    for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)vals[idx(i,j,k)]=field(lo[0]+i*step,lo[1]+j*step,lo[2]+k*step,part,p);
+    const vertices=[],faces=[],edge=new Map();
+    const tet=[[0,1,3,7],[0,3,2,7],[0,2,6,7],[0,6,4,7],[0,4,5,7],[0,5,1,7]];
+    function position(id){
+      const i=id%nx,j=Math.floor(id/nx)%ny,k=Math.floor(id/(nx*ny));
+      return [lo[0]+i*step,lo[1]+j*step,lo[2]+k*step];
+    }
+    function vertex(a,b){
+      if(a>b){const c=a;a=b;b=c}
+      const key=a+','+b;
+      if(edge.has(key))return edge.get(key);
+      const v=vals[a]/(vals[a]-vals[b]),pa=position(a),pb=position(b),n=vertices.length;
+      vertices.push(pa.map((x,i)=>x+(pb[i]-x)*v));edge.set(key,n);return n;
+    }
+    function triangle(a,b,c,direction){
+      const A=vertices[a],B=vertices[b],C=vertices[c];
+      const u=B.map((v,i)=>v-A[i]),v=C.map((v,i)=>v-A[i]);
+      const cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+      if(cross.reduce((s,v,i)=>s+v*direction[i],0)<0)faces.push([a,c,b]);else faces.push([a,b,c]);
+    }
+    for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+      const o=idx(i,j,k),ids=[o,o+1,o+nx,o+nx+1,o+nx*ny,o+nx*ny+1,o+nx*ny+nx,o+nx*ny+nx+1];
+      let sign=0;for(let n=0;n<8;n++)if(vals[ids[n]]<0)sign|=1<<n;
+      if(sign===0||sign===255)continue;
+      for(const t of tet){
+        const inside=[],outside=[];
+        for(const c of t)(vals[ids[c]]<0?inside:outside).push(ids[c]);
+        if(!inside.length||!outside.length)continue;
+        const dir=[0,0,0];
+        for(const id of outside){const q=position(id);for(let c=0;c<3;c++)dir[c]+=q[c]/outside.length}
+        for(const id of inside){const q=position(id);for(let c=0;c<3;c++)dir[c]-=q[c]/inside.length}
+        if(inside.length===1){const a=inside[0];triangle(vertex(a,outside[0]),vertex(a,outside[1]),vertex(a,outside[2]),dir)}
+        else if(inside.length===3){const a=outside[0];triangle(vertex(a,inside[0]),vertex(a,inside[1]),vertex(a,inside[2]),dir)}
+        else{
+          const a=vertex(inside[0],outside[0]),b=vertex(inside[0],outside[1]),c=vertex(inside[1],outside[0]),d=vertex(inside[1],outside[1]);
+          triangle(a,b,c,dir);triangle(b,d,c,dir);
+        }
+      }
+    }
+    return {vertices,faces,part,step,params:{...p}};
+  }
+  function check(m){
+    const edges=new Map(),parent=m.vertices.map((_,i)=>i);
+    const root=a=>{while(parent[a]!==a){parent[a]=parent[parent[a]];a=parent[a]}return a};
+    let volume=0,degenerate=0;
+    for(const f of m.faces){
+      const[a,b,c]=f.map(i=>m.vertices[i]);
+      volume+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;
+      const u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]);
+      if(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])<1e-12)degenerate++;
+      for(let j=0;j<3;j++){const a=f[j],b=f[(j+1)%3],key=Math.min(a,b)+','+Math.max(a,b),e=edges.get(key)||[0,0];e[0]++;e[1]+=a<b?1:-1;edges.set(key,e);parent[root(a)]=root(b)}
+    }
+    const bounds=[0,1,2].map(i=>{let lo=Infinity,hi=-Infinity;for(const p of m.vertices){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}return [lo,hi]});
+    return {vertices:m.vertices.length,triangles:m.faces.length,boundaryEdges:[...edges.values()].filter(e=>e[0]===1).length,nonManifoldEdges:[...edges.values()].filter(e=>e[0]!==2).length,orientationErrors:[...edges.values()].filter(e=>e[1]!==0).length,components:new Set(parent.map((_,i)=>root(i))).size,degenerate,volumeMm3:volume,boundsMm:bounds};
+  }
+  function stl(m){
+    const out=['solid controle_'+m.part];
+    for(const f of m.faces){
+      const[a,b,c]=f.map(i=>m.vertices[i]),u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]);
+      let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n);
+      out.push('facet normal '+n.map(x=>(x/len).toFixed(5)).join(' '),'outer loop',... [a,b,c].map(p=>'vertex '+p.map(x=>x.toFixed(5)).join(' ')),'endloop','endfacet');
+    }
+    out.push('endsolid controle_'+m.part);return out.join('\n')+'\n';
+  }
+  return {P,screw,pcb,field,outline,mesh,check,stl};
+}
+const SCAD_SOURCE="// CONTROLE DIY / V1 — todas as medidas em mm.\n// Projeto inicial: confira pecas, curso dos botoes, placas e ergonomia.\n// Modelos OBJ e visualizador usam amostragem numerica; este e o CAD editavel.\n// Consulte LEIA-ME.md antes de fabricar.\n\n/* [Exibicao] */\npeca = \"montagem\"; // [montagem,explodido,superior,inferior]\norientar_para_impressao = false;\nmostrar_comandos = true;\n\n/* [Carcaca] */\nespessura = 2.4;\nprofundidade = 32;\nraio_borda = 3;\nfolga_rebordo = 0.35;\n\n/* [Aberturas dos comandos] */\ndiametro_analogico = 24;\ndiametro_botao = 10.4;\ndiametro_auxiliar = 6.6;\nanalogico_x = 27;\nanalogico_y = -14;\ndirecional_x = -48;\ndirecional_y = 22;\ndirecional_braco = 8.6;\ndirecional_total = 26.6;\n\n/* [Fixacoes genericas] */\ndiametro_piloto = 2.2;\ndiametro_passagem = 2.8;\ndiametro_cabeca = 5.4;\ndiametro_coluna = 9.6;\nfuro_piloto_profundidade = 10;\napoios_placa = true;\n\n/* [Hidden] */\n$fn = 80;\nH = profundidade / 2;\nEPS = 0.05;\nparafusos = [[-27,39],[27,39],[-61,-38],[61,-38]];\nplaca = [[-15,9],[15,9],[-15,32],[15,32]];\nbotoes = [[48,33],[59,22],[48,11],[37,22]];\nassert(espessura >= 2 && espessura <= 3.4, \"Espessura prevista: 2 a 3.4 mm\");\nassert(diametro_analogico >= 18 && diametro_analogico <= 28, \"Analogico: 18 a 28 mm\");\nassert(diametro_botao >= 8 && diametro_botao <= 12.6, \"Botao: 8 a 12.6 mm\");\nassert(profundidade >= 28, \"Revise pilares e portas para profundidades menores.\");\n\nmodule retangulo_arredondado(w,h,r) {\n    offset(r=r) square([w-2*r,h-2*r],center=true);\n}\nmodule contorno() {\n    union() {\n        translate([0,19]) retangulo_arredondado(154,72,17);\n        for(s=[-1,1]) hull() {\n            translate([s*51,7]) circle(r=23);\n            translate([s*60,-39]) circle(r=23);\n        }\n    }\n}\nmodule externo() {\n    minkowski() {\n        translate([0,0,-H+raio_borda])\n            linear_extrude(height=profundidade-2*raio_borda)\n                offset(delta=-raio_borda) contorno();\n        sphere(r=raio_borda);\n    }\n}\nmodule casca() {\n    difference() {\n        externo();\n        translate([0,0,-H+espessura])\n            linear_extrude(height=profundidade-2*espessura)\n                offset(delta=-espessura) contorno();\n    }\n}\nmodule anel(inset_externo,inset_interno,z0,z1) {\n    translate([0,0,z0]) linear_extrude(height=z1-z0)\n        difference() {\n            offset(delta=-inset_externo) contorno();\n            offset(delta=-inset_interno) contorno();\n        }\n}\nmodule cilindro_em(p,d,z0,z1) {\n    translate([p[0],p[1],z0]) cylinder(d=d,h=z1-z0);\n}\nmodule cruz() {\n    union() {\n        square([direcional_braco,direcional_total],center=true);\n        square([direcional_total,direcional_braco],center=true);\n    }\n}\nmodule furos_face() {\n    translate([0,0,9]) linear_extrude(height=H-9+2) {\n        for(s=[-1,1]) translate([s*analogico_x,analogico_y]) circle(d=diametro_analogico);\n        for(p=botoes) translate(p) circle(d=diametro_botao);\n        translate([direcional_x,direcional_y]) cruz();\n        for(x=[-10,10]) translate([x,27]) circle(d=diametro_auxiliar);\n        translate([0,8]) circle(d=8.4);\n    }\n}\nmodule porta(x,z,w,h,y0,y1) {\n    // Extrusao orientada ao longo de Y.\n    translate([x,y1,z]) rotate([90,0,0])\n        linear_extrude(height=y1-y0) retangulo_arredondado(w,h,1.2);\n}\nmodule portas() {\n    porta(0,0,12,7,44,61);\n    for(x=[-48,48]) for(z=[-7.5,6.5]) porta(x,z,21,6.6,43,62);\n}\nmodule superior() {\n    difference() {\n        union() {\n            intersection() { casca(); translate([-100,-100,0]) cube([200,200,H+1]); }\n            for(p=parafusos) cilindro_em(p,diametro_coluna,0,H-espessura+0.3);\n        }\n        for(p=parafusos) cilindro_em(p,diametro_piloto,-1,furo_piloto_profundidade);\n        furos_face();\n        portas();\n    }\n}\nmodule inferior() {\n    difference() {\n        union() {\n            intersection() { casca(); translate([-100,-100,-H-1]) cube([200,200,H+1]); }\n            anel(espessura-0.4,espessura+1.65,-1,0);\n            anel(espessura+folga_rebordo,espessura+1.65,-0.7,1.6);\n            for(p=parafusos) cilindro_em(p,diametro_coluna,-H+espessura-0.3,0);\n            if(apoios_placa) for(p=placa) cilindro_em(p,7.6,-H+espessura-0.2,-6);\n        }\n        for(p=parafusos) {\n            cilindro_em(p,diametro_passagem,-H-1,1);\n            cilindro_em(p,diametro_cabeca,-H-1,-H+4.5);\n        }\n        if(apoios_placa) for(p=placa)\n            cilindro_em(p,diametro_piloto,-H+espessura+1.4,-5);\n        portas();\n    }\n}\nmodule comandos_referencia() {\n    // Apenas ilustracao: nao sao pecas de acionamento para fabricar.\n    color(\"#21343d\") for(s=[-1,1]) {\n        cilindro_em([s*analogico_x,analogico_y],19,H-1,H+2);\n        cilindro_em([s*analogico_x,analogico_y],8,H+1,H+8);\n        cilindro_em([s*analogico_x,analogico_y],18,H+7,H+10);\n    }\n    color(\"#38bdb0\") for(p=botoes) cilindro_em(p,diametro_botao-0.6,H-1,H+3);\n    color(\"#21343d\") translate([direcional_x,direcional_y,H-1])\n        linear_extrude(height=4) offset(delta=-0.3) cruz();\n    color(\"#21343d\") for(x=[-10,10]) cilindro_em([x,27],diametro_auxiliar-0.6,H-1,H+2);\n    color(\"#38bdb0\") cilindro_em([0,8],7.8,H-1,H+2);\n}\nif(peca==\"superior\") {\n    if(orientar_para_impressao) translate([0,0,H]) rotate([180,0,0]) superior();\n    else superior();\n} else if(peca==\"inferior\") {\n    if(orientar_para_impressao) translate([0,0,H]) inferior();\n    else inferior();\n} else {\n    color(\"#bdc9ce\") inferior();\n    translate([0,0,peca==\"explodido\"?32:0]) {\n        color(\"#e4ecea\") superior();\n        if(mostrar_comandos) comandos_referencia();\n    }\n}\n";
+
+const $=id=>document.getElementById(id), model=controllerModel(), meshes={}, gpu={};
+let mode='assembly',yaw=-.14,pitch=-.56,zoom=1,showControls=true,busy=false,activeParams={...model.P};
+const canvas=$('scene'),gl=canvas.getContext('webgl',{antialias:true,alpha:true});
+if(!gl)throw new Error('Seu navegador precisa de WebGL para mostrar o modelo.');
+const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+const program=gl.createProgram();
+gl.attachShader(program,shader(gl.VERTEX_SHADER,`
+attribute vec3 position; attribute vec3 normal;
+uniform float yaw; uniform float pitch; uniform float scale; uniform float aspect; uniform float offsetZ;
+varying vec3 N; varying vec3 P;
+vec3 orbit(vec3 p){float c=cos(yaw),s=sin(yaw);p=vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z);c=cos(pitch);s=sin(pitch);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}
+void main(){vec3 p=position;p.z+=offsetZ;P=p;vec3 q=orbit(p-vec3(0.,-3.,8.));N=orbit(normal);gl_Position=vec4(q.x/scale,q.y*aspect/scale,-q.z/400.,1.);}
+`));
+gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
+precision mediump float;varying vec3 N;varying vec3 P;uniform vec3 color;
+void main(){vec3 n=normalize(N);float light=max(dot(n,normalize(vec3(-.45,.65,1.))),0.);float rim=pow(1.-abs(n.z),3.);vec3 c=color*(.58+.40*light)+vec3(.06)*rim;gl_FragColor=vec4(c,1.);}
+`));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+const loc={};for(const n of ['yaw','pitch','scale','aspect','offsetZ','color'])loc[n]=gl.getUniformLocation(program,n);
+const ap=gl.getAttribLocation(program,'position'),an=gl.getAttribLocation(program,'normal');
+gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+function upload(m,key){
+  if(gpu[key]){gl.deleteBuffer(gpu[key].p);gl.deleteBuffer(gpu[key].n)}
+  const pos=new Float32Array(m.faces.length*9),normal=new Float32Array(pos.length);let o=0;
+  for(const f of m.faces){
+    const[a,b,c]=f.map(i=>m.vertices[i]),u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]);
+    let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n)||1;n=n.map(x=>x/len);
+    for(const p of [a,b,c]){pos.set(p,o);normal.set(n,o);o+=3}
+  }
+  const p=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);
+  const n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,normal,gl.STATIC_DRAW);
+  gpu[key]={p,n,count:pos.length/3};
+}
+function decoration(){
+  const m={vertices:[],faces:[]};
+  function cyl(x,y,lo,hi,r0,r1=r0){
+    const n=48,o=m.vertices.length;
+    for(const[z,r]of [[lo,r0],[hi,r1]])for(let i=0;i<n;i++){const a=i/n*Math.PI*2;m.vertices.push([x+Math.cos(a)*r,y+Math.sin(a)*r,z])}
+    const bottom=m.vertices.length;m.vertices.push([x,y,lo]);const top=m.vertices.length;m.vertices.push([x,y,hi]);
+    for(let i=0;i<n;i++){const j=(i+1)%n;m.faces.push([o+i,o+j,o+n+j],[o+i,o+n+j,o+n+i],[bottom,o+j,o+i],[top,o+n+i,o+n+j])}
+  }
+  function box(x,y,z,w,h,d){
+    const o=m.vertices.length;for(const zz of [z,z+d])for(const yy of [y-h/2,y+h/2])for(const xx of[x-w/2,x+w/2])m.vertices.push([xx,yy,zz]);
+    for(const f of[[0,2,3],[0,3,1],[4,5,7],[4,7,6],[0,1,5],[0,5,4],[2,6,7],[2,7,3],[0,4,6],[0,6,2],[1,3,7],[1,7,5]])m.faces.push(f.map(i=>i+o));
+  }
+  for(const x of [-27,27]){cyl(x,-14,15,18,10,9);cyl(x,-14,17,24,4);cyl(x,-14,23,26,9,9.4);cyl(x,-14,26,26.8,9.4,8.5)}
+  box(-48,22,15,8,26,4);box(-48,22,15,26,8,4);
+  for(const x of [-10,10])cyl(x,27,15,18,activeParams.aux/2-.3);
+  upload(m,'dark');
+  m.vertices=[];m.faces=[];
+  for(const[x,y]of [[48,33],[59,22],[48,11],[37,22]])cyl(x,y,15,19,activeParams.button/2-.3);
+  cyl(0,8,15,18,3.9);upload(m,'accent');
+}
+function draw(){
+  const ratio=Math.min(devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(loc.yaw,yaw);gl.uniform1f(loc.pitch,pitch);gl.uniform1f(loc.scale,Math.max(104,72*w/h)/zoom);gl.uniform1f(loc.aspect,w/h);
+  function part(key,color,z){
+    const m=gpu[key];if(!m)return;
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.n);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(an,3,gl.FLOAT,false,0,0);
+    gl.uniform3fv(loc.color,color);gl.uniform1f(loc.offsetZ,z);gl.drawArrays(gl.TRIANGLES,0,m.count);
+  }
+  if(mode!=='top')part('bottom',[.57,.66,.65],0);
+  const z=mode==='exploded'?39:0;
+  if(mode!=='bottom'){part('top',[.86,.91,.86],z);if(showControls){part('dark',[.095,.18,.20],z);part('accent',[.08,.66,.59],z)}}
+}
+let pointer=null;
+canvas.addEventListener('pointerdown',e=>{pointer=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!pointer)return;yaw+=(e.clientX-pointer[0])*.008;pitch=Math.max(-Math.PI,Math.min(0,pitch+(e.clientY-pointer[1])*.008));pointer=[e.clientX,e.clientY];draw()});
+canvas.addEventListener('pointerup',()=>pointer=null);canvas.addEventListener('pointercancel',()=>pointer=null);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(2.8,zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false});
+new ResizeObserver(draw).observe(canvas);
+$('reset').onclick=()=>{yaw=-.14;pitch=-.56;zoom=1;draw()};
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
+  mode=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));
+  $('modeLabel').textContent=b.textContent.toUpperCase();zoom=mode==='exploded'?.86:1;if(mode==='bottom'){pitch=-.2;yaw=0}else if(mode==='exploded'){pitch=-.75;yaw=-.3}else {pitch=-.56;yaw=-.14}draw();
+};
+$('controls').onchange=e=>{showControls=e.target.checked;draw()};
+for(const key of ['stick','button','wall'])$(key).oninput=()=>$(key+'Out').textContent=Number($(key).value).toFixed(1).replace('.',',')+' mm';
+function download(name,content,type){
+  const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function binarySTL(m){
+  const data=new ArrayBuffer(84+m.faces.length*50),v=new DataView(data);v.setUint32(80,m.faces.length,true);let at=84;
+  for(const f of m.faces){
+    const[a,b,c]=f.map(i=>m.vertices[i]),u=b.map((v,i)=>v-a[i]),w=c.map((v,i)=>v-a[i]);
+    let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n)||1;
+    for(const x of n){v.setFloat32(at,x/l,true);at+=4}
+    for(const p of[a,b,c])for(const x of p){v.setFloat32(at,x,true);at+=4}
+    v.setUint16(at,0,true);at+=2;
+  }
+  return data;
+}
+$('topDownload').onclick=()=>download('controle_tampa_superior.stl',binarySTL(meshes.top),'model/stl');
+$('bottomDownload').onclick=()=>download('controle_base_inferior.stl',binarySTL(meshes.bottom),'model/stl');
+$('cadDownload').onclick=()=>{
+  let src=SCAD_SOURCE.replace('espessura = 2.4;','espessura = '+activeParams.wall+';').replace('diametro_analogico = 24;','diametro_analogico = '+activeParams.stick+';').replace('diametro_botao = 10.4;','diametro_botao = '+activeParams.button+';');
+  download('controle_parametrico.scad',src,'text/plain;charset=utf-8');
+};
+function rebuild(){
+  if(busy)return;busy=true;$('rebuild').disabled=true;$('topDownload').disabled=true;$('bottomDownload').disabled=true;$('cadDownload').disabled=true;
+  activeParams={...model.P,wall:Number($('wall').value),button:Number($('button').value),stick:Number($('stick').value)};
+  const step=Number($('quality').value);
+  $('status').textContent='Gerando tampa e base. O detalhe fino pode levar um pouco mais…';
+  const workerCode=controllerModel.toString()+`
+    onmessage=function(e){
+      try{
+        const m=controllerModel();
+        for(const part of ['top','bottom']){
+          const mesh=m.mesh(part,e.data.step,e.data.p);
+          const check=m.check(mesh);
+          postMessage({part,mesh,check});
+        }
+        postMessage({done:true});
+      }catch(err){postMessage({error:err.message});}
+    };
+  `;
+  const url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'})),worker=new Worker(url);
+  worker.onmessage=e=>{
+    const data=e.data;
+    if(data.error){$('status').textContent='Não foi possível gerar: '+data.error;busy=false;$('rebuild').disabled=false;worker.terminate();URL.revokeObjectURL(url);return}
+    if(data.part){
+      meshes[data.part]=data.mesh;upload(data.mesh,data.part);draw();
+      $('status').textContent=data.part==='top'?'Tampa pronta. Construindo a base…':'Base pronta. Finalizando…';
+      window.validation=window.validation||{};window.validation[data.part]=data.check;
+    }
+    if(data.done){
+      busy=false;$('rebuild').disabled=false;$('topDownload').disabled=false;$('bottomDownload').disabled=false;$('cadDownload').disabled=false;
+      decoration();draw();
+      const valid=Object.values(window.validation).every(c=>c.nonManifoldEdges===0&&c.components===1&&c.orientationErrors===0&&c.degenerate===0);
+      $('status').textContent=valid?'Duas malhas fechadas, sem bordas abertas. Prontas para exportar.':'Confira o relatório da geometria antes de exportar.';
+      worker.terminate();URL.revokeObjectURL(url);
+    }
+  };
+  worker.onerror=e=>{$('status').textContent='Erro na geração: '+e.message;busy=false;$('rebuild').disabled=false;worker.terminate();URL.revokeObjectURL(url)};
+  worker.postMessage({step,p:activeParams});
+}
+$('rebuild').onclick=rebuild;
+window.controllerApp={meshes,draw,binarySTL,get mode(){return mode},get busy(){return busy},setView:v=>document.querySelector('[data-view="'+v+'"]').click()};
+rebuild();
+
+</script></body></html>

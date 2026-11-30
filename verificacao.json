@@ -1,0 +1,77 @@
+{
+  "project": "Controle DIY v1",
+  "units": "mm",
+  "status": "Prototipo dimensional; montagem fisica nao validada",
+  "date": "2026-09-27",
+  "samplingStepMm": 1.15,
+  "top": {
+    "vertices": 137586,
+    "triangles": 275216,
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 0,
+    "orientationErrors": 0,
+    "components": 1,
+    "degenerate": 0,
+    "volumeMm3": 51488.82969714637,
+    "boundsMm": [
+      [
+        -82.9953365534943,
+        82.99533866108368
+      ],
+      [
+        -61.99991365874809,
+        54.99999999251053
+      ],
+      [
+        -3.2652993642301453e-9,
+        15.999999996397804
+      ]
+    ]
+  },
+  "bottom": {
+    "vertices": 160250,
+    "triangles": 320520,
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 0,
+    "orientationErrors": 0,
+    "components": 1,
+    "degenerate": 0,
+    "volumeMm3": 58210.18419340559,
+    "boundsMm": [
+      [
+        -82.9953365534943,
+        82.99533866108368
+      ],
+      [
+        -61.99991365874809,
+        54.99999999251053
+      ],
+      [
+        -16.00000000377064,
+        1.6000000054680754
+      ]
+    ]
+  },
+  "serialization": {
+    "OBJ": "6 casas decimais; sem vertices coincidentes introduzidos",
+    "STL": "Exportador binario float32; sem vertices coincidentes introduzidos nos parametros padrao"
+  },
+  "verified": [
+    "Orientacao consistente das faces",
+    "Zero arestas abertas",
+    "Zero arestas nao-manifold",
+    "Um componente conectado em cada metade",
+    "Volume positivo",
+    "Sintaxe JavaScript do visualizador"
+  ],
+  "unverified": [
+    "Compilacao do arquivo OpenSCAD",
+    "Visualizacao em navegador: indisponivel por erro do ambiente local",
+    "Impressao, tolerancias reais, ergonomia e montagem com componentes fisicos"
+  ],
+  "notes": [
+    "Geometria.js e visualizador usam superficies implicitas amostradas. O SCAD e uma construcao CSG equivalente nos parametros padrao, nao uma malha identica.",
+    "A malha STL exportada pelo visualizador usa o detalhe selecionado.",
+    "A resolucao de amostragem nao e uma tolerancia garantida."
+  ]
+}
