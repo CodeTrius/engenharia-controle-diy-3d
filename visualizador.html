@@ -111,6 +111,7 @@ function controllerModel() {
     return Math.max(f,-ports);
   }
   function mesh(part,step=1,p=P){
+    if(!['top','bottom'].includes(part)||!Number.isFinite(step)||step<=0)throw new RangeError('Peça ou passo de malha inválido.');
     const lo=[-87.137,-66.137,-p.depth/2-2.137],hi=[87,59,p.depth/2+3];
     const nx=Math.ceil((hi[0]-lo[0])/step)+1,ny=Math.ceil((hi[1]-lo[1])/step)+1,nz=Math.ceil((hi[2]-lo[2])/step)+1;
     const vals=new Float32Array(nx*ny*nz), idx=(x,y,z)=>(z*ny+y)*nx+x;
